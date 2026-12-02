@@ -33,7 +33,7 @@ public partial class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
     {
         logger.LogTrace("ClangSharp command line arguments: {0}", string.Join(" ", args));
 
-        // Begin verbatim ClangSharp code: https://github.com/dotnet/ClangSharp/blob/main/sources/ClangSharpPInvokeGenerator/Program.cs
+        // Begin verbatim ClangSharp code: https://github.com/dotnet/ClangSharp/blob/60b07bb5fff522a7486cffeab6396b9c94779718/sources/ClangSharpPInvokeGenerator/Program.cs
         var errorList = new List<string>(s_parser.Errors);
         var warningList = new List<string>(s_parser.Warnings);
 
@@ -436,6 +436,7 @@ public partial class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
         translationFlags |= CXTranslationUnit_IncludeAttributedTypes; // Include attributed types in CXType
         translationFlags |= CXTranslationUnit_VisitImplicitAttributes; // Implicit attributes should be visited
 
+        // Begin verbatim ClangSharp code: https://github.com/dotnet/ClangSharp/blob/60b07bb5fff522a7486cffeab6396b9c94779718/sources/ClangSharpPInvokeGenerator/Program.cs
         var config = new PInvokeGeneratorConfiguration(
             language,
             std,
@@ -451,26 +452,48 @@ public partial class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
             IncludedNames = includedNames,
             LibraryPath = libraryPath,
             MethodPrefixToStrip = methodPrefixToStrip,
+            TypePrefixToStrip = typePrefixToStrip,
             NativeTypeNamesToStrip = nativeTypeNamesToStrip,
             RemappedNames = remappedNames,
+            RemappedTypeNames = remappedTypeNames,
+            RemappedFieldNames = remappedFieldNames,
             TraversalNames = traversalNames,
             TestOutputLocation = testOutputLocation,
             WithAccessSpecifiers = withAccessSpecifiers,
             WithAttributes = withAttributes,
+            WithBases = withBases,
             WithCallConvs = withCallConvs,
             WithClasses = withClasses,
+            WithConditional = withConditional,
+            WithConstantFoldedValues = withConstantFoldedValues,
+            WithEnumMemberStrip = withEnumMemberStrip,
+            WithEqualityMembers = withEqualityMembers,
             WithGuids = withGuids,
             WithLengths = withLengths,
             WithLibraryPaths = withLibraryPaths,
             WithManualImports = withManualImports,
             WithNamespaces = withNamespaces,
+            WithReadonlys = withReadonlys,
             WithSetLastErrors = withSetLastErrors,
             WithSuppressGCTransitions = withSuppressGCTransitions,
             WithTransparentStructs = withTransparentStructs,
             WithTypes = withTypes,
             WithUsings = withUsings,
             WithPackings = withPackings,
+            WithoutAccessSpecifiers = withoutAccessSpecifiers,
+            WithoutAttributes = withoutAttributes,
+            WithoutCallConvs = withoutCallConvs,
+            WithoutConstantFoldedValues = withoutConstantFoldedValues,
+            WithoutEnumMemberStrip = withoutEnumMemberStrip,
+            WithoutEqualityMembers = withoutEqualityMembers,
+            WithoutLibraryPaths = withoutLibraryPaths,
+            WithoutReadonlys = withoutReadonlys,
+            WithoutSetLastErrors = withoutSetLastErrors,
+            WithoutSuppressGCTransitions = withoutSuppressGCTransitions,
+            WithoutTypes = withoutTypes,
+            WithoutUsings = withoutUsings,
         };
+        // End verbatim ClangSharp code
 
         if (config.GenerateMacroBindings)
         {
