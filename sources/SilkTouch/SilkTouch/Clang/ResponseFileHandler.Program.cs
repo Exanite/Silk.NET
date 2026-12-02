@@ -1,6 +1,8 @@
 // This file is verbatim copied from https://github.com/dotnet/ClangSharp/blob/60b07bb5fff522a7486cffeab6396b9c94779718/sources/ClangSharpPInvokeGenerator/Program.cs
 // Notable changes will be described below:
 // 1. Changed to be a partial of ResponseFileHandler
+// 2. Removed Main()
+// 3. Changed Run() to be private
 
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
@@ -120,42 +122,13 @@ public partial class ResponseFileHandler
         ["strip-enum-member-type-name"] = "generate-enum-member-type-name=false",
     };
 
-    public static int Main(params string[] args)
-    {
-        s_parser.Parse(args);
-
-        if (s_helpOption.IsPresent)
-        {
-            s_parser.WriteHelp(
-                Console.Out,
-                Name,
-                Description,
-                WildcardsTitle,
-                Wildcards,
-                MoreInfoTitle,
-                MoreInfo
-            );
-            return 0;
-        }
-
-        if (s_versionOption.IsPresent)
-        {
-            Console.WriteLine($"{Description} version {Version}");
-            Console.WriteLine($"  {clang.getClangVersion()}");
-            Console.WriteLine($"  {clangsharp.getVersion()}");
-            return 0;
-        }
-
-        return Run();
-    }
-
     private static string GetVersion()
     {
         var version = Assembly.GetExecutingAssembly().GetName().Version;
         return (version is not null) ? $"{version.Major}.{version.Minor}.{version.Build}" : "";
     }
 
-    public static int Run()
+    private static int Run()
     {
         var errorList = new List<string>(s_parser.Errors);
         var warningList = new List<string>(s_parser.Warnings);

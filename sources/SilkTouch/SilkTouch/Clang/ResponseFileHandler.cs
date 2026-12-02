@@ -1,13 +1,10 @@
-﻿using System.CommandLine;
-using System.CommandLine.Parsing;
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.IO.Hashing;
 using System.Runtime.InteropServices;
 using System.Text;
 using ClangSharp;
 using Microsoft.Extensions.FileSystemGlobbing;
 using Microsoft.Extensions.Logging;
-using Silk.NET.SilkTouch.Clang.ClangSharp;
 using static ClangSharp.Interop.CXTranslationUnit_Flags;
 
 namespace Silk.NET.SilkTouch.Clang;
@@ -34,6 +31,7 @@ public partial class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
         logger.LogTrace("ClangSharp command line arguments: {0}", string.Join(" ", args));
 
         // Begin verbatim ClangSharp code: https://github.com/dotnet/ClangSharp/blob/60b07bb5fff522a7486cffeab6396b9c94779718/sources/ClangSharpPInvokeGenerator/Program.cs
+        // Search for "Modified by Silk.NET" for changes
         var errorList = new List<string>(s_parser.Errors);
         var warningList = new List<string>(s_parser.Warnings);
 
@@ -368,7 +366,7 @@ public partial class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
 
         if (printConfigHelp)
         {
-            // Modified to better suit Silk.NET
+            // Modified by Silk.NET
             errorList.Add(
                 "Response file contained config ?/h/help option, please consult ClangSharp documentation."
             );
