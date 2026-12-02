@@ -547,7 +547,7 @@ internal static partial class Program
             .. defineMacros.Select(x => $"--define-macro={x}"),
         ];
         clangCommandLineArgs = [.. clangCommandLineArgs, .. additionalArgs];
-        clangCommandLineArgs = AddResourceDirectory(clangCommandLineArgs, additionalArgs);
+        // clangCommandLineArgs = AddResourceDirectory(clangCommandLineArgs, additionalArgs);
 
         var translationFlags = CXTranslationUnit_None;
 
