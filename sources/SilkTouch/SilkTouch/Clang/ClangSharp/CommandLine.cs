@@ -1,4 +1,4 @@
-// This file is verbatim copied from https://github.com/dotnet/ClangSharp/tree/main/sources/ClangSharpPInvokeGenerator
+// This file is verbatim copied from https://github.com/dotnet/ClangSharp/blob/60b07bb5fff522a7486cffeab6396b9c94779718/sources/ClangSharpPInvokeGenerator/CommandLine.cs
 // Notable changes will be described below:
 // None yet
 
