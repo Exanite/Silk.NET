@@ -7,6 +7,7 @@ using System.Text;
 using ClangSharp;
 using Microsoft.Extensions.FileSystemGlobbing;
 using Microsoft.Extensions.Logging;
+using Silk.NET.SilkTouch.Clang.ClangSharp;
 using static ClangSharp.Interop.CXTranslationUnit_Flags;
 
 namespace Silk.NET.SilkTouch.Clang;
@@ -15,782 +16,8 @@ namespace Silk.NET.SilkTouch.Clang;
 /// Reads a response file (rsp) containing ClangSharpPInvokeGenerator command line arguments.
 /// </summary>
 [SuppressMessage("ReSharper", "InconsistentNaming")]
-public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
+public partial class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
 {
-    // Begin verbatim ClangSharp code
-    private static readonly string[] s_additionalOptionAliases = ["--additional", "-a"];
-    private static readonly string[] s_configOptionAliases = ["--config", "-c"];
-    private static readonly string[] s_defineMacroOptionAliases = ["--define-macro", "-D"];
-    private static readonly string[] s_excludeOptionAliases = ["--exclude", "-e"];
-    private static readonly string[] s_fileOptionAliases = ["--file", "-f"];
-    private static readonly string[] s_fileDirectionOptionAliases = ["--file-directory", "-F"];
-    private static readonly string[] s_headerOptionAliases = ["--headerFile", "-hf"];
-    private static readonly string[] s_includeOptionAliases = ["--include", "-i"];
-    private static readonly string[] s_includeDirectoryOptionAliases =
-    [
-        "--include-directory",
-        "-I",
-    ];
-    private static readonly string[] s_languageOptionAliases = ["--language", "-x"];
-    private static readonly string[] s_libraryOptionAliases = ["--libraryPath", "-l"];
-    private static readonly string[] s_methodClassNameOptionAliases = ["--methodClassName", "-m"];
-    private static readonly string[] s_namespaceOptionAliases = ["--namespace", "-n"];
-    private static readonly string[] s_nativeTypeNamesStripOptionAliases =
-    [
-        "--nativeTypeNamesToStrip",
-    ];
-    private static readonly string[] s_outputModeOptionAliases = ["--output-mode", "-om"];
-    private static readonly string[] s_outputOptionAliases = ["--output", "-o"];
-    private static readonly string[] s_prefixStripOptionAliases = ["--prefixStrip", "-p"];
-    private static readonly string[] s_remapOptionAliases = ["--remap", "-r"];
-    private static readonly string[] s_stdOptionAliases = ["--std", "-std"];
-    private static readonly string[] s_testOutputOptionAliases = ["--test-output", "-to"];
-    private static readonly string[] s_traverseOptionAliases = ["--traverse", "-t"];
-    private static readonly string[] s_versionOptionAliases = ["--version", "-v"];
-    private static readonly string[] s_withAccessSpecifierOptionAliases =
-    [
-        "--with-access-specifier",
-        "-was",
-    ];
-    private static readonly string[] s_withAttributeOptionAliases = ["--with-attribute", "-wa"];
-    private static readonly string[] s_withCallConvOptionAliases = ["--with-callconv", "-wcc"];
-    private static readonly string[] s_withClassOptionAliases = ["--with-class", "-wc"];
-    private static readonly string[] s_withGuidOptionAliases = ["--with-guid", "-wg"];
-    private static readonly string[] s_withLengthOptionAliases = ["--with-length", "-wl"];
-    private static readonly string[] s_withLibraryPathOptionAliases =
-    [
-        "--with-librarypath",
-        "-wlb",
-    ];
-    private static readonly string[] s_withManualImportOptionAliases =
-    [
-        "--with-manual-import",
-        "-wmi",
-    ];
-    private static readonly string[] s_withNamespaceOptionAliases = ["--with-namespace", "-wn"];
-    private static readonly string[] s_withPackingOptionAliases = ["--with-packing", "-wp"];
-    private static readonly string[] s_withSetLastErrorOptionAliases =
-    [
-        "--with-setlasterror",
-        "-wsle",
-    ];
-    private static readonly string[] s_withSuppressGCTransitionOptionAliases =
-    [
-        "--with-suppressgctransition",
-        "-wsgct",
-    ];
-    private static readonly string[] s_withTransparentStructOptionAliases =
-    [
-        "--with-transparent-struct",
-        "-wts",
-    ];
-    private static readonly string[] s_withTypeOptionAliases = ["--with-type", "-wt"];
-    private static readonly string[] s_withUsingOptionAliases = ["--with-using", "-wu"];
-
-    private static readonly Option<string[]> s_additionalOption = GetAdditionalOption();
-    private static readonly Option<string[]> s_configOption = GetConfigOption();
-    private static readonly Option<string[]> s_defineMacros = GetDefineMacroOption();
-    private static readonly Option<string[]> s_excludedNames = GetExcludeOption();
-    private static readonly Option<string[]> s_files = GetFileOption();
-    private static readonly Option<string> s_fileDirectory = GetFileDirectoryOption();
-    private static readonly Option<string> s_headerFile = GetHeaderOption();
-    private static readonly Option<string[]> s_includedNames = GetIncludeOption();
-    private static readonly Option<string[]> s_includeDirectories = GetIncludeDirectoryOption();
-    private static readonly Option<string> s_language = GetLanguageOption();
-    private static readonly Option<string> s_libraryPath = GetLibraryOption();
-    private static readonly Option<string> s_methodClassName = GetMethodClassNameOption();
-    private static readonly Option<string> s_methodPrefixToStrip = GetPrefixStripOption();
-    private static readonly Option<string> s_namespaceName = GetNamespaceOption();
-    private static readonly Option<string[]> s_nativeTypeNamesToStrip =
-        GetNativeTypeNamesStripOption();
-    private static readonly Option<string> s_outputLocation = GetOutputOption();
-    private static readonly Option<PInvokeGeneratorOutputMode> s_outputMode = GetOutputModeOption();
-    private static readonly Option<string[]> s_remappedNameValuePairs = GetRemapOption();
-    private static readonly Option<string> s_std = GetStdOption();
-    private static readonly Option<string> s_testOutputLocation = GetTestOutputOption();
-    private static readonly Option<string[]> s_traversalNames = GetTraverseOption();
-    private static readonly Option<bool> s_versionOption = GetVersionOption();
-    private static readonly Option<string[]> s_withAccessSpecifierNameValuePairs =
-        GetWithAccessSpecifierOption();
-    private static readonly Option<string[]> s_withAttributeNameValuePairs =
-        GetWithAttributeOption();
-    private static readonly Option<string[]> s_withCallConvNameValuePairs = GetWithCallConvOption();
-    private static readonly Option<string[]> s_withClassNameValuePairs = GetWithClassOption();
-    private static readonly Option<string[]> s_withGuidNameValuePairs = GetWithGuidOption();
-    private static readonly Option<string[]> s_withLengthNameValuePairs = GetWithLengthOption();
-    private static readonly Option<string[]> s_withLibraryPathNameValuePairs =
-        GetWithLibraryPathOption();
-    private static readonly Option<string[]> s_withManualImports = GetWithManualImportOption();
-    private static readonly Option<string[]> s_withNamespaceNameValuePairs =
-        GetWithNamespaceOption();
-    private static readonly Option<string[]> s_withPackingNameValuePairs = GetWithPackingOption();
-    private static readonly Option<string[]> s_withSetLastErrors = GetWithSetLastErrorOption();
-    private static readonly Option<string[]> s_withSuppressGCTransitions =
-        GetWithSuppressGCTransitionOption();
-    private static readonly Option<string[]> s_withTransparentStructNameValuePairs =
-        GetWithTransparentStructOption();
-    private static readonly Option<string[]> s_withTypeNameValuePairs = GetWithTypeOption();
-    private static readonly Option<string[]> s_withUsingNameValuePairs = GetWithUsingOption();
-    private static readonly RootCommand s_rootCommand = GetRootCommand();
-
-    private static void ParseKeyValuePairs(
-        IEnumerable<string> keyValuePairs,
-        List<string> errorList,
-        out Dictionary<string, string> result
-    )
-    {
-        result = [];
-
-        foreach (var keyValuePair in keyValuePairs)
-        {
-            var parts = keyValuePair.Split('=', 2);
-
-            if (parts.Length < 2)
-            {
-                errorList.Add(
-                    $"Error: Invalid key/value pair argument: {keyValuePair}. Expected 'name=value'"
-                );
-                continue;
-            }
-
-            var key = parts[0].TrimEnd();
-
-            if (result.TryGetValue(key, out var value))
-            {
-                errorList.Add(
-                    $"Error: A key with the given name already exists: {key}. Existing: {value}"
-                );
-                continue;
-            }
-
-            result.Add(key, parts[1].TrimStart());
-        }
-    }
-
-    private static void ParseKeyValuePairs(
-        IEnumerable<string> keyValuePairs,
-        List<string> errorList,
-        out Dictionary<string, AccessSpecifier> result
-    )
-    {
-        result = [];
-
-        foreach (var keyValuePair in keyValuePairs)
-        {
-            var parts = keyValuePair.Split('=');
-
-            if (parts.Length != 2)
-            {
-                errorList.Add(
-                    $"Error: Invalid key/value pair argument: {keyValuePair}. Expected 'name=value'"
-                );
-                continue;
-            }
-
-            var key = parts[0].TrimEnd();
-
-            if (result.TryGetValue(key, out var value))
-            {
-                errorList.Add(
-                    $"Error: A key with the given name already exists: {key}. Existing: {value}"
-                );
-                continue;
-            }
-
-            result.Add(
-                key,
-                PInvokeGeneratorConfiguration.ConvertStringToAccessSpecifier(parts[1].TrimStart())
-            );
-        }
-    }
-
-    private static void ParseKeyValuePairs(
-        IEnumerable<string> keyValuePairs,
-        List<string> errorList,
-        out Dictionary<string, Guid> result
-    )
-    {
-        result = [];
-
-        foreach (var keyValuePair in keyValuePairs)
-        {
-            var parts = keyValuePair.Split('=');
-
-            if (parts.Length != 2)
-            {
-                errorList.Add(
-                    $"Error: Invalid key/value pair argument: {keyValuePair}. Expected 'name=value'"
-                );
-                continue;
-            }
-
-            var key = parts[0].TrimEnd();
-
-            if (result.TryGetValue(key, out var value))
-            {
-                errorList.Add(
-                    $"Error: A key with the given name already exists: {key}. Existing: {value}"
-                );
-                continue;
-            }
-
-            if (!Guid.TryParse(parts[1].TrimStart(), out var guid))
-            {
-                errorList.Add($"Error: Failed to parse guid: {parts[1]}");
-                continue;
-            }
-
-            result.Add(key, guid);
-        }
-    }
-
-    private static void ParseKeyValuePairs(
-        IEnumerable<string> keyValuePairs,
-        List<string> errorList,
-        out Dictionary<string, (string, PInvokeGeneratorTransparentStructKind)> result
-    )
-    {
-        result = [];
-
-        foreach (var keyValuePair in keyValuePairs)
-        {
-            var parts = keyValuePair.Split('=');
-
-            if (parts.Length != 2)
-            {
-                errorList.Add(
-                    $"Error: Invalid key/value pair argument: {keyValuePair}. Expected 'name=value' or 'name=value;kind'"
-                );
-                continue;
-            }
-
-            var key = parts[0].TrimEnd();
-
-            if (result.TryGetValue(key, out var value))
-            {
-                errorList.Add(
-                    $"Error: A key with the given name already exists: {key}. Existing: {value}"
-                );
-                continue;
-            }
-
-            parts = parts[1].Split(';');
-
-            if (parts.Length == 1)
-            {
-                result.Add(key, (parts[0], PInvokeGeneratorTransparentStructKind.Unknown));
-            }
-            else if (
-                (parts.Length == 2)
-                && Enum.TryParse<PInvokeGeneratorTransparentStructKind>(
-                    parts[1],
-                    out var transparentStructKind
-                )
-            )
-            {
-                result.Add(key, (parts[0], transparentStructKind));
-            }
-            else
-            {
-                errorList.Add(
-                    $"Error: Invalid key/value pair argument: {keyValuePair}. Expected 'name=value' or 'name=value;kind'"
-                );
-                continue;
-            }
-        }
-    }
-
-    private static void ParseKeyValuePairs(
-        IEnumerable<string> keyValuePairs,
-        List<string> errorList,
-        out Dictionary<string, IReadOnlyList<string>> result
-    )
-    {
-        result = [];
-
-        foreach (var keyValuePair in keyValuePairs)
-        {
-            var parts = keyValuePair.Split('=');
-
-            if (parts.Length != 2)
-            {
-                errorList.Add(
-                    $"Error: Invalid key/value pair argument: {keyValuePair}. Expected 'name=value'"
-                );
-                continue;
-            }
-
-            var key = parts[0].TrimEnd();
-
-            if (!result.TryGetValue(key, out var value))
-            {
-                value = new List<string>();
-                result.Add(key, value);
-            }
-
-            var list = (List<string>)value;
-            list.Add(parts[1].TrimStart());
-        }
-    }
-
-    private static Option<string[]> GetAdditionalOption()
-    {
-        return new Option<string[]>(
-            aliases: s_additionalOptionAliases,
-            description: "An argument to pass to Clang when parsing the input files.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetConfigOption()
-    {
-        return new Option<string[]>(
-            aliases: s_configOptionAliases,
-            description: "A configuration option that controls how the bindings are generated. Specify 'help' to see the available options.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetDefineMacroOption()
-    {
-        return new Option<string[]>(
-            aliases: s_defineMacroOptionAliases,
-            description: "Define <macro> to <value> (or 1 if <value> omitted).",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetExcludeOption()
-    {
-        return new Option<string[]>(
-            aliases: s_excludeOptionAliases,
-            description: "A declaration name to exclude from binding generation.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetFileOption()
-    {
-        return new Option<string[]>(
-            aliases: s_fileOptionAliases,
-            description: "A file to parse and generate bindings for.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string> GetFileDirectoryOption()
-    {
-        return new Option<string>(
-            aliases: s_fileDirectionOptionAliases,
-            description: "The base path for files to parse.",
-            getDefaultValue: () => string.Empty
-        );
-    }
-
-    private static Option<string> GetHeaderOption()
-    {
-        return new Option<string>(
-            aliases: s_headerOptionAliases,
-            description: "A file which contains the header to prefix every generated file with.",
-            getDefaultValue: () => string.Empty
-        );
-    }
-
-    private static Option<string[]> GetIncludeOption()
-    {
-        return new Option<string[]>(
-            aliases: s_includeOptionAliases,
-            description: "A declaration name to include in binding generation.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetIncludeDirectoryOption()
-    {
-        return new Option<string[]>(
-            aliases: s_includeDirectoryOptionAliases,
-            description: "Add directory to include search path.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string> GetLanguageOption()
-    {
-        return new Option<string>(
-            aliases: s_languageOptionAliases,
-            description: "Treat subsequent input files as having type <language>.",
-            getDefaultValue: () => "c++"
-        ).FromAmong("c", "c++");
-    }
-
-    private static Option<string> GetLibraryOption()
-    {
-        return new Option<string>(
-            aliases: s_libraryOptionAliases,
-            description: "The string to use in the DllImport attribute used when generating bindings.",
-            getDefaultValue: () => string.Empty
-        );
-    }
-
-    private static Option<string> GetMethodClassNameOption()
-    {
-        return new Option<string>(
-            aliases: s_methodClassNameOptionAliases,
-            description: "The name of the static class that will contain the generated method bindings.",
-            getDefaultValue: () => "Methods"
-        );
-    }
-
-    private static Option<string> GetNamespaceOption()
-    {
-        return new Option<string>(
-            aliases: s_namespaceOptionAliases,
-            description: "The namespace in which to place the generated bindings.",
-            getDefaultValue: () => string.Empty
-        );
-    }
-
-    private static Option<string[]> GetNativeTypeNamesStripOption()
-    {
-        return new Option<string[]>(
-            aliases: s_nativeTypeNamesStripOptionAliases,
-            description: "The contents to strip from the generated NativeTypeName attributes.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<PInvokeGeneratorOutputMode> GetOutputModeOption()
-    {
-        return new Option<PInvokeGeneratorOutputMode>(
-            aliases: s_outputModeOptionAliases,
-            description: "The mode describing how the information collected from the headers are presented in the resultant bindings.",
-            getDefaultValue: () => PInvokeGeneratorOutputMode.CSharp
-        );
-    }
-
-    private static Option<string> GetOutputOption()
-    {
-        return new Option<string>(
-            aliases: s_outputOptionAliases,
-            description: "The output location to write the generated bindings to.",
-            getDefaultValue: () => string.Empty
-        );
-    }
-
-    private static Option<string> GetPrefixStripOption()
-    {
-        return new Option<string>(
-            aliases: s_prefixStripOptionAliases,
-            description: "The prefix to strip from the generated method bindings.",
-            getDefaultValue: () => string.Empty
-        );
-    }
-
-    private static Option<string[]> GetRemapOption()
-    {
-        return new Option<string[]>(
-            aliases: s_remapOptionAliases,
-            description: "A declaration name to be remapped to another name during binding generation.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static RootCommand GetRootCommand()
-    {
-        var rootCommand = new RootCommand("ClangSharp P/Invoke Binding Generator")
-        {
-            s_additionalOption,
-            s_configOption,
-            s_defineMacros,
-            s_excludedNames,
-            s_files,
-            s_fileDirectory,
-            s_headerFile,
-            s_includedNames,
-            s_includeDirectories,
-            s_language,
-            s_libraryPath,
-            s_methodClassName,
-            s_namespaceName,
-            s_outputMode,
-            s_outputLocation,
-            s_methodPrefixToStrip,
-            s_nativeTypeNamesToStrip,
-            s_remappedNameValuePairs,
-            s_std,
-            s_testOutputLocation,
-            s_traversalNames,
-            s_versionOption,
-            s_withAccessSpecifierNameValuePairs,
-            s_withAttributeNameValuePairs,
-            s_withCallConvNameValuePairs,
-            s_withClassNameValuePairs,
-            s_withGuidNameValuePairs,
-            s_withLengthNameValuePairs,
-            s_withLibraryPathNameValuePairs,
-            s_withManualImports,
-            s_withNamespaceNameValuePairs,
-            s_withPackingNameValuePairs,
-            s_withSetLastErrors,
-            s_withSuppressGCTransitions,
-            s_withTransparentStructNameValuePairs,
-            s_withTypeNameValuePairs,
-            s_withUsingNameValuePairs,
-        };
-        // Handler.SetHandler(rootCommand, (Action<InvocationContext>)Run);
-        return rootCommand;
-    }
-
-    private static Option<string> GetStdOption()
-    {
-        return new Option<string>(
-            aliases: s_stdOptionAliases,
-            description: "Language standard to compile for.",
-            getDefaultValue: () => ""
-        );
-    }
-
-    private static Option<string> GetTestOutputOption()
-    {
-        return new Option<string>(
-            aliases: s_testOutputOptionAliases,
-            description: "The output location to write the generated tests to.",
-            getDefaultValue: () => string.Empty
-        );
-    }
-
-    private static Option<bool> GetVersionOption()
-    {
-        return new Option<bool>(
-            aliases: s_versionOptionAliases,
-            description: "Prints the current version information for the tool and its native dependencies."
-        )
-        {
-            Arity = ArgumentArity.Zero,
-        };
-    }
-
-    private static Option<string[]> GetTraverseOption()
-    {
-        return new Option<string[]>(
-            aliases: s_traverseOptionAliases,
-            description: "A file name included either directly or indirectly by -f that should be traversed during binding generation.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithAccessSpecifierOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withAccessSpecifierOptionAliases,
-            description: "An access specifier to be used with the given qualified or remapped declaration name during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithAttributeOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withAttributeOptionAliases,
-            description: "An attribute to be added to the given remapped declaration name during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithCallConvOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withCallConvOptionAliases,
-            description: "A calling convention to be used for the given declaration during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithClassOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withClassOptionAliases,
-            description: "A class to be used for the given remapped constant or function declaration name during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithGuidOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withGuidOptionAliases,
-            description: "A GUID to be used for the given declaration during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithLengthOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withLengthOptionAliases,
-            description: "A length to be used for the given declaration during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithLibraryPathOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withLibraryPathOptionAliases,
-            description: "A library path to be used for the given declaration during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithManualImportOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withManualImportOptionAliases,
-            description: "A remapped function name to be treated as a manual import during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithNamespaceOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withNamespaceOptionAliases,
-            description: "A namespace to be used for the given remapped declaration name during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithSetLastErrorOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withSetLastErrorOptionAliases,
-            description: "Add the SetLastError=true modifier or SetsSystemLastError attribute to a given DllImport or UnmanagedFunctionPointer. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithSuppressGCTransitionOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withSuppressGCTransitionOptionAliases,
-            description: "Add the SuppressGCTransition calling convention to a given DllImport or UnmanagedFunctionPointer. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithTransparentStructOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withTransparentStructOptionAliases,
-            description: "A remapped type name to be treated as a transparent wrapper during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithTypeOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withTypeOptionAliases,
-            description: "A type to be used for the given enum declaration during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithUsingOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withUsingOptionAliases,
-            description: "A using directive to be included for the given remapped declaration name during binding generation. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    private static Option<string[]> GetWithPackingOption()
-    {
-        return new Option<string[]>(
-            aliases: s_withPackingOptionAliases,
-            description: "Overrides the StructLayoutAttribute.Pack property for the given type. Supports wildcards.",
-            getDefaultValue: Array.Empty<string>
-        )
-        {
-            AllowMultipleArgumentsPerToken = true,
-        };
-    }
-
-    // End verbatim ClangSharp code
-
     /// <summary>
     /// Reads the given string array as ClangSharpPInvokeGenerator arguments from a response file.
     /// </summary>
@@ -805,74 +32,82 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
     )
     {
         logger.LogTrace("ClangSharp command line arguments: {0}", string.Join(" ", args));
-        var context = (ParseResult: new Parser(s_rootCommand).Parse(args), Dummy: 0);
 
         // Begin verbatim ClangSharp code: https://github.com/dotnet/ClangSharp/blob/main/sources/ClangSharpPInvokeGenerator/Program.cs
-        var additionalArgs = context.ParseResult.GetValueForOption(s_additionalOption) ?? [];
-        var configSwitches = context.ParseResult.GetValueForOption(s_configOption) ?? [];
-        var defineMacros = context.ParseResult.GetValueForOption(s_defineMacros) ?? [];
-        var excludedNames = context.ParseResult.GetValueForOption(s_excludedNames) ?? [];
-        var files = context.ParseResult.GetValueForOption(s_files) ?? [];
-        var fileDirectory = context.ParseResult.GetValueForOption(s_fileDirectory) ?? "";
-        var headerFile = context.ParseResult.GetValueForOption(s_headerFile) ?? "";
-        var includedNames = context.ParseResult.GetValueForOption(s_includedNames) ?? [];
-        var includeDirectories = context.ParseResult.GetValueForOption(s_includeDirectories) ?? [];
-        var language = context.ParseResult.GetValueForOption(s_language) ?? "";
-        var libraryPath = context.ParseResult.GetValueForOption(s_libraryPath) ?? "";
-        var methodClassName = context.ParseResult.GetValueForOption(s_methodClassName) ?? "";
-        var methodPrefixToStrip =
-            context.ParseResult.GetValueForOption(s_methodPrefixToStrip) ?? "";
-        var nativeTypeNamesToStrip =
-            context.ParseResult.GetValueForOption(s_nativeTypeNamesToStrip) ?? [];
-        var namespaceName = context.ParseResult.GetValueForOption(s_namespaceName) ?? "";
-        var outputLocation = context.ParseResult.GetValueForOption(s_outputLocation) ?? "";
-        var outputMode = context.ParseResult.GetValueForOption(s_outputMode);
-        var remappedNameValuePairs =
-            context.ParseResult.GetValueForOption(s_remappedNameValuePairs) ?? [];
-        var std = context.ParseResult.GetValueForOption(s_std) ?? "";
-        var testOutputLocation = context.ParseResult.GetValueForOption(s_testOutputLocation) ?? "";
-        var traversalNames = context.ParseResult.GetValueForOption(s_traversalNames) ?? [];
-        var withAccessSpecifierNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withAccessSpecifierNameValuePairs) ?? [];
-        var withAttributeNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withAttributeNameValuePairs) ?? [];
-        var withCallConvNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withCallConvNameValuePairs) ?? [];
-        var withClassNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withClassNameValuePairs) ?? [];
-        var withGuidNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withGuidNameValuePairs) ?? [];
-        var withLengthNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withLengthNameValuePairs) ?? [];
-        var withLibraryPathNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withLibraryPathNameValuePairs) ?? [];
-        var withManualImports = context.ParseResult.GetValueForOption(s_withManualImports) ?? [];
-        var withNamespaceNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withNamespaceNameValuePairs) ?? [];
-        var withSetLastErrors = context.ParseResult.GetValueForOption(s_withSetLastErrors) ?? [];
-        var withSuppressGCTransitions =
-            context.ParseResult.GetValueForOption(s_withSuppressGCTransitions) ?? [];
-        var withTransparentStructNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withTransparentStructNameValuePairs) ?? [];
-        var withTypeNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withTypeNameValuePairs) ?? [];
-        var withUsingNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withUsingNameValuePairs) ?? [];
-        var withPackingNameValuePairs =
-            context.ParseResult.GetValueForOption(s_withPackingNameValuePairs) ?? [];
+        var errorList = new List<string>(s_parser.Errors);
+        var warningList = new List<string>(s_parser.Warnings);
 
-        var versionResult = context.ParseResult.FindResultFor(s_versionOption);
+        var additionalArgs = s_additionalOption.GetValues();
+        var configSwitches = s_configOption.GetValues();
+        var generateSwitches = s_generateOption.GetValues();
+        var logSwitches = s_logOption.GetValues();
+        var defineMacros = s_defineMacros.GetValues();
+        var excludedNames = s_excludedNames.GetValues();
+        var files = s_files.GetValues();
+        var fileDirectory = s_fileDirectory.SingleValue;
+        var headerFile = s_headerFile.SingleValue;
+        var includedNames = s_includedNames.GetValues();
+        var includeDirectories = s_includeDirectories.GetValues();
+        var language = s_language.SingleValue;
+        var libraryPath = s_libraryPath.SingleValue;
+        var methodClassName = s_methodClassName.SingleValue;
+        var methodPrefixToStrip = s_methodPrefixToStrip.SingleValue;
+        var typePrefixToStrip = s_typePrefixToStrip.SingleValue;
+        var nativeTypeNamesToStrip = s_nativeTypeNamesToStrip.GetValues();
+        var namespaceName = s_namespaceName.SingleValue;
+        var outputLocation = s_outputLocation.SingleValue;
+        var remappedNameValuePairs = s_remappedNameValuePairs.GetValues();
+        var remappedTypeNameValuePairs = s_remappedTypeNameValuePairs.GetValues();
+        var remappedFieldNameValuePairs = s_remappedFieldNameValuePairs.GetValues();
+        var std = s_std.SingleValue;
+        var testOutputLocation = s_testOutputLocation.SingleValue;
+        var traversalNames = s_traversalNames.GetValues();
+        var withConditional = s_withConditional.SingleValue;
+        var withAccessSpecifierNameValuePairs = s_withAccessSpecifierNameValuePairs.GetValues();
+        var withAttributeNameValuePairs = s_withAttributeNameValuePairs.GetValues();
+        var withBaseNameValuePairs = s_withBaseNameValuePairs.GetValues();
+        var withCallConvNameValuePairs = s_withCallConvNameValuePairs.GetValues();
+        var withClassNameValuePairs = s_withClassNameValuePairs.GetValues();
+        var withConstantFoldedValues = s_withConstantFoldedValues.GetValues();
+        var withEnumMemberStripNameValuePairs = s_withEnumMemberStripNameValuePairs.GetValues();
+        var withEqualityMembers = s_withEqualityMembers.GetValues();
+        var withGuidNameValuePairs = s_withGuidNameValuePairs.GetValues();
+        var withLengthNameValuePairs = s_withLengthNameValuePairs.GetValues();
+        var withLibraryPathNameValuePairs = s_withLibraryPathNameValuePairs.GetValues();
+        var withManualImports = s_withManualImports.GetValues();
+        var withNamespaceNameValuePairs = s_withNamespaceNameValuePairs.GetValues();
+        var withReadonlys = s_withReadonlys.GetValues();
+        var withSetLastErrors = s_withSetLastErrors.GetValues();
+        var withSuppressGCTransitions = s_withSuppressGCTransitions.GetValues();
+        var withTransparentStructNameValuePairs = s_withTransparentStructNameValuePairs.GetValues();
+        var withTypeNameValuePairs = s_withTypeNameValuePairs.GetValues();
+        var withUsingNameValuePairs = s_withUsingNameValuePairs.GetValues();
+        var withPackingNameValuePairs = s_withPackingNameValuePairs.GetValues();
+        var withoutAccessSpecifiers = s_withoutAccessSpecifiers.GetValues();
+        var withoutAttributes = s_withoutAttributes.GetValues();
+        var withoutCallConvs = s_withoutCallConvs.GetValues();
+        var withoutConstantFoldedValues = s_withoutConstantFoldedValues.GetValues();
+        var withoutEnumMemberStrip = s_withoutEnumMemberStrip.GetValues();
+        var withoutEqualityMembers = s_withoutEqualityMembers.GetValues();
+        var withoutLibraryPaths = s_withoutLibraryPaths.GetValues();
+        var withoutReadonlys = s_withoutReadonlys.GetValues();
+        var withoutSetLastErrors = s_withoutSetLastErrors.GetValues();
+        var withoutSuppressGCTransitions = s_withoutSuppressGCTransitions.GetValues();
+        var withoutTypes = s_withoutTypes.GetValues();
+        var withoutUsings = s_withoutUsings.GetValues();
 
-        // if (versionResult is not null)
-        // {
-        //     context.Console.WriteLine($"{s_rootCommand.Description} version 18.1.3");
-        //     context.Console.WriteLine($"  {clang.getClangVersion()}");
-        //     context.Console.WriteLine($"  {clangsharp.getVersion()}");
-        //     context.ExitCode = -1;
-        //     return;
-        // }
-
-        var errorList = new List<string>();
+        if (
+            !Enum.TryParse<PInvokeGeneratorOutputMode>(
+                s_outputMode.SingleValue,
+                ignoreCase: true,
+                out var outputMode
+            )
+        )
+        {
+            errorList.Add(
+                $"Error: Unrecognized output mode: {s_outputMode.SingleValue}. Must be one of CSharp or Xml"
+            );
+        }
 
         if (files.Length == 0)
         {
@@ -895,6 +130,16 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
             out Dictionary<string, string> remappedNames
         );
         ParseKeyValuePairs(
+            remappedTypeNameValuePairs,
+            errorList,
+            out Dictionary<string, string> remappedTypeNames
+        );
+        ParseKeyValuePairs(
+            remappedFieldNameValuePairs,
+            errorList,
+            out Dictionary<string, string> remappedFieldNames
+        );
+        ParseKeyValuePairs(
             withAccessSpecifierNameValuePairs,
             errorList,
             out Dictionary<string, AccessSpecifier> withAccessSpecifiers
@@ -905,6 +150,11 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
             out Dictionary<string, IReadOnlyList<string>> withAttributes
         );
         ParseKeyValuePairs(
+            withBaseNameValuePairs,
+            errorList,
+            out Dictionary<string, IReadOnlyList<string>> withBases
+        );
+        ParseKeyValuePairs(
             withCallConvNameValuePairs,
             errorList,
             out Dictionary<string, string> withCallConvs
@@ -913,6 +163,11 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
             withClassNameValuePairs,
             errorList,
             out Dictionary<string, string> withClasses
+        );
+        ParseKeyValuePairs(
+            withEnumMemberStripNameValuePairs,
+            errorList,
+            out Dictionary<string, string> withEnumMemberStrip
         );
         ParseKeyValuePairs(
             withGuidNameValuePairs,
@@ -968,8 +223,41 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
             : PInvokeGeneratorConfigurationOptions.GenerateUnixTypes;
         var printConfigHelp = false;
 
-        foreach (var configSwitch in configSwitches)
+        // `--generate` and `--log` are the canonical homes for the feature and diagnostic switches;
+        // the name is the `-c generate-*`/`log-*` token with its prefix stripped.
+        foreach (var generateSwitchRaw in generateSwitches)
         {
+            var (name, value, hasValue) = SplitConfigSwitch(generateSwitchRaw);
+            configOptions = ApplyFullConfigSwitch(
+                $"generate-{name}",
+                value,
+                configOptions,
+                testOutputLocation,
+                errorList,
+                warningList
+            );
+        }
+
+        foreach (var logSwitchRaw in logSwitches)
+        {
+            var (name, value, hasValue) = SplitConfigSwitch(logSwitchRaw);
+            configOptions = ApplyFullConfigSwitch(
+                $"log-{name}",
+                value,
+                configOptions,
+                testOutputLocation,
+                errorList,
+                warningList
+            );
+        }
+
+        // `-c` now only carries the four mode families (codegen/file/types/vtbls) plus `help`. The
+        // old feature/diagnostic and legacy spellings are still accepted, but route to the dedicated
+        // `--generate`/`--log` options with a deprecation warning.
+        foreach (var configSwitchRaw in configSwitches)
+        {
+            var (configSwitch, configSwitchValue, hasValue) = SplitConfigSwitch(configSwitchRaw);
+
             switch (configSwitch)
             {
                 case "?":
@@ -980,349 +268,88 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
                     break;
                 }
 
-                // Codegen Options
-
-                case "compatible-codegen":
+                case "codegen":
+                case "file":
+                case "types":
+                case "vtbls":
                 {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateCompatibleCode;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateLatestCode;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GeneratePreviewCode;
-                    break;
-                }
-
-                case "default-codegen":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateCompatibleCode;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateLatestCode;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GeneratePreviewCode;
-                    break;
-                }
-
-                case "latest-codegen":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateCompatibleCode;
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateLatestCode;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GeneratePreviewCode;
-                    break;
-                }
-
-                case "preview-codegen":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateCompatibleCode;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateLatestCode;
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GeneratePreviewCode;
-                    break;
-                }
-
-                // File Options
-
-                case "single-file":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateMultipleFiles;
-                    break;
-                }
-
-                case "multi-file":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateMultipleFiles;
-                    break;
-                }
-
-                // Type Options
-
-                case "unix-types":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateUnixTypes;
-                    break;
-                }
-
-                case "windows-types":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateUnixTypes;
-                    break;
-                }
-
-                // Exclusion Options
-
-                case "exclude-anonymous-field-helpers":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.ExcludeAnonymousFieldHelpers;
-                    break;
-                }
-
-                case "exclude-com-proxies":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.ExcludeComProxies;
-                    break;
-                }
-
-                case "exclude-default-remappings":
-                case "no-default-remappings":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.NoDefaultRemappings;
-                    break;
-                }
-
-                case "exclude-empty-records":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.ExcludeEmptyRecords;
-                    break;
-                }
-
-                case "exclude-enum-operators":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.ExcludeEnumOperators;
-                    break;
-                }
-
-                case "exclude-fnptr-codegen":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.ExcludeFnptrCodegen;
-                    break;
-                }
-
-                case "exclude-funcs-with-body":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.ExcludeFunctionsWithBody;
-                    break;
-                }
-
-                case "exclude-nint-codegen":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.ExcludeNIntCodegen;
-                    break;
-                }
-
-                case "exclude-using-statics-for-enums":
-                case "dont-use-using-statics-for-enums":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.DontUseUsingStaticsForEnums;
-                    break;
-                }
-
-                // VTBL Options
-
-                case "explicit-vtbls":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateExplicitVtbls;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateTrimmableVtbls;
-                    break;
-                }
-
-                case "implicit-vtbls":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateExplicitVtbls;
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateTrimmableVtbls;
-                    break;
-                }
-
-                case "trimmable-vtbls":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.GenerateExplicitVtbls;
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateTrimmableVtbls;
-                    break;
-                }
-
-                // Test Options
-
-                case "generate-tests-nunit":
-                {
-                    if (string.IsNullOrWhiteSpace(testOutputLocation))
-                    {
-                        errorList.Add(
-                            "Error: No test output file location provided. Use --test-output or -to"
-                        );
-                    }
-
-                    if (
-                        configOptions.HasFlag(
-                            PInvokeGeneratorConfigurationOptions.GenerateTestsXUnit
-                        )
-                    )
-                    {
-                        errorList.Add("Cannot generate both NUnit and XUnit tests.");
-                    }
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateTestsNUnit;
-                    break;
-                }
-
-                case "generate-tests-xunit":
-                {
-                    if (string.IsNullOrWhiteSpace(testOutputLocation))
-                    {
-                        errorList.Add(
-                            "Error: No test output file location provided. Use --test-output or -to"
-                        );
-                    }
-
-                    if (
-                        configOptions.HasFlag(
-                            PInvokeGeneratorConfigurationOptions.GenerateTestsNUnit
-                        )
-                    )
-                    {
-                        errorList.Add("Cannot generate both NUnit and XUnit tests.");
-                    }
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateTestsXUnit;
-                    break;
-                }
-
-                // Generation Options
-
-                case "generate-aggressive-inlining":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateAggressiveInlining;
-                    break;
-                }
-
-                case "generate-callconv-member-function":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateCallConvMemberFunction;
-                    break;
-                }
-
-                case "generate-cpp-attributes":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateCppAttributes;
-                    break;
-                }
-
-                case "generate-disable-runtime-marshalling":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateDisableRuntimeMarshalling;
-                    break;
-                }
-
-                case "generate-doc-includes":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateDocIncludes;
-                    break;
-                }
-
-                case "generate-file-scoped-namespaces":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateFileScopedNamespaces;
-                    break;
-                }
-
-                case "generate-guid-member":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateGuidMember;
-                    break;
-                }
-
-                case "generate-helper-types":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateHelperTypes;
-                    break;
-                }
-
-                case "generate-macro-bindings":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateMacroBindings;
-                    break;
-                }
-
-                case "generate-marker-interfaces":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateMarkerInterfaces;
-                    break;
-                }
-
-                case "generate-native-bitfield-attribute":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateNativeBitfieldAttribute;
-                    break;
-                }
-
-                case "generate-native-inheritance-attribute":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateNativeInheritanceAttribute;
-                    break;
-                }
-
-                case "generate-generic-pointer-wrapper":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateGenericPointerWrapper;
-                    break;
-                }
-
-                case "generate-setslastsystemerror-attribute":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateSetsLastSystemErrorAttribute;
-                    break;
-                }
-
-                case "generate-template-bindings":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.GenerateTemplateBindings;
-                    break;
-                }
-
-                case "generate-unmanaged-constants":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateUnmanagedConstants;
-                    break;
-                }
-
-                case "generate-vtbl-index-attribute":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.GenerateVtblIndexAttribute;
-                    break;
-                }
-
-                // Logging Options
-
-                case "log-exclusions":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.LogExclusions;
-                    break;
-                }
-
-                case "log-potential-typedef-remappings":
-                {
-                    configOptions |=
-                        PInvokeGeneratorConfigurationOptions.LogPotentialTypedefRemappings;
-                    break;
-                }
-
-                case "log-visited-files":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.LogVisitedFiles;
-                    break;
-                }
-
-                // Strip Options
-
-                case "strip-enum-member-type-name":
-                {
-                    configOptions |= PInvokeGeneratorConfigurationOptions.StripEnumMemberTypeName;
-                    break;
-                }
-
-                // Legacy Options
-
-                case "default-remappings":
-                {
-                    configOptions &= ~PInvokeGeneratorConfigurationOptions.NoDefaultRemappings;
+                    configOptions = ApplyFullConfigSwitch(
+                        configSwitch,
+                        configSwitchValue,
+                        configOptions,
+                        testOutputLocation,
+                        errorList,
+                        warningList
+                    );
                     break;
                 }
 
                 default:
                 {
-                    errorList.Add($"Error: Unrecognized config switch: {configSwitch}.");
+                    // Resolve any legacy spelling so we can classify the canonical target and point
+                    // the user at the new option in a single warning.
+                    var canonicalSwitch = configSwitch;
+                    var canonicalValue = configSwitchValue;
+
+                    if (s_deprecatedConfigSwitches.TryGetValue(configSwitch, out var canonical))
+                    {
+                        var canonicalSeparator = canonical.IndexOf('=', StringComparison.Ordinal);
+                        canonicalSwitch =
+                            canonicalSeparator >= 0 ? canonical[..canonicalSeparator] : canonical;
+                        canonicalValue =
+                            canonicalSeparator >= 0 ? canonical[(canonicalSeparator + 1)..] : "";
+                        hasValue = canonicalSeparator >= 0;
+                    }
+
+                    if (canonicalSwitch.StartsWith("generate-", StringComparison.Ordinal))
+                    {
+                        var name = canonicalSwitch["generate-".Length..];
+                        var suggestion = hasValue
+                            ? $"--generate {name}={canonicalValue}"
+                            : $"--generate {name}";
+                        warningList.Add(
+                            $"Warning: Config option '-c {configSwitch}' is deprecated and will be removed in a future release. Use '{suggestion}' instead."
+                        );
+                        configOptions = ApplyFullConfigSwitch(
+                            canonicalSwitch,
+                            canonicalValue,
+                            configOptions,
+                            testOutputLocation,
+                            errorList,
+                            warningList
+                        );
+                    }
+                    else if (canonicalSwitch.StartsWith("log-", StringComparison.Ordinal))
+                    {
+                        var name = canonicalSwitch["log-".Length..];
+                        var suggestion = hasValue
+                            ? $"--log {name}={canonicalValue}"
+                            : $"--log {name}";
+                        warningList.Add(
+                            $"Warning: Config option '-c {configSwitch}' is deprecated and will be removed in a future release. Use '{suggestion}' instead."
+                        );
+                        configOptions = ApplyFullConfigSwitch(
+                            canonicalSwitch,
+                            canonicalValue,
+                            configOptions,
+                            testOutputLocation,
+                            errorList,
+                            warningList
+                        );
+                    }
+                    else
+                    {
+                        // A canonical/legacy mode family (or an unrecognized switch); ApplyConfigSwitch
+                        // reports the legacy-spelling warning or the unrecognized-switch error.
+                        configOptions = ApplyFullConfigSwitch(
+                            configSwitch,
+                            configSwitchValue,
+                            configOptions,
+                            testOutputLocation,
+                            errorList,
+                            warningList
+                        );
+                    }
                     break;
                 }
             }
@@ -1330,8 +357,8 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
 
         if (
             !string.IsNullOrWhiteSpace(testOutputLocation)
-            && !configOptions.HasFlag(PInvokeGeneratorConfigurationOptions.GenerateTestsNUnit)
-            && !configOptions.HasFlag(PInvokeGeneratorConfigurationOptions.GenerateTestsXUnit)
+            && (configOptions & PInvokeGeneratorConfigurationOptions.GenerateTestsNUnit) == 0
+            && (configOptions & PInvokeGeneratorConfigurationOptions.GenerateTestsXUnit) == 0
         )
         {
             errorList.Add(
@@ -1341,12 +368,13 @@ public class ResponseFileHandler(ILogger<ResponseFileHandler> logger)
 
         if (printConfigHelp)
         {
+            // Modified to better suit Silk.NET
             errorList.Add(
                 "Response file contained config ?/h/help option, please consult ClangSharp documentation."
             );
         }
-
         // End verbatim ClangSharp code
+
         if (errorList.Count != 0)
         {
             foreach (var error in errorList)
